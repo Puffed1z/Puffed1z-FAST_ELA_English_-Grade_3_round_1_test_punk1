@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Grade 3 FAST ELA Reading – Spring 2024</title>
+<style>
+/* ── RESET & BASE ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { font-size: 16px; height: 100%; }
+body {
+  font-family: Georgia, 'Times New Roman', serif;
+  background: #e8eaf0;
+  color: #111;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+button { font-family: inherit; cursor: pointer; touch-action: manipulation; -webkit-appearance: none; }
+
+/* ── TOP BAR ──────────────────────────────────────────────────────────────── */
+#topBar {
+  background: #fff;
+  border-bottom: 2px solid #bbb;
+  padding: 5px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+#topBar .title { font-weight: bold; font-size: 13.5px; flex: 1; min-width: 200px; }
+#topBar .user  { font-size: 12px; color: #555; white-space: nowrap; }
+#helpBtn {
+  background: #1a4fa0; color: #fff; border: none;
+  border-radius: 4px; padding: 2px 10px; font-size: 12px; font-weight: bold;
+}
+
+/* ── TOOLBAR ─────────────────────────────────────────────────────────────── */
+#toolbar {
+  background: #fff;
+  border-bottom: 2px solid #ccc;
+  padding: 4px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.tbtn {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  background: none; border: none; font-size: 10.5px; color: #333;
+  padding: 3px 7px; border-radius: 4px; transition: background .12s; min-height: 40px;
+  justify-content: center;
+}
+.tbtn:hover { background: #eee; }
+.tbtn svg { width: 20px; height: 20px; }
+.tbtn.nav-btn-t { background: #e4f0e4; border: 1px solid #5a9a5a; }
+.tbtn.save-t    { background: #e4f0e4; border: 1px solid #5a9a5a; }
+.tbtn.pause-t   { background: #fff3e0; border: 1px solid #d4861a; }
+#tbSpacer { flex: 1; }
+
+/* ── QUESTION NAV STRIP ───────────────────────────────────────────────────── */
+#qStrip {
+  background: #fff;
+  border-bottom: 1px solid #ccc;
+  padding: 4px 10px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.qDot {
+  min-width: 34px; height: 34px; border: 1.5px solid #aaa;
+  background: #fff; border-radius: 4px; font-size: 12.5px; font-weight: bold;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; transition: all .12s; position: relative;
+}
+.qDot:hover  { background: #dde8ff; }
+.qDot.active { background: #1a4fa0; color: #fff; border-color: #1a4fa0; }
+.qDot.done::after {
+  content: '✓'; position: absolute; bottom: 1px; right: 3px;
+  font-size: 8px; color: #2a8a2a; line-height: 1;
+}
+.qDot.active.done::after { color: #90ee90; }
+
+/* ── MAIN AREA ───────────────────────────────────────────────────────────── */
+#main {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ── PASSAGE PANEL ───────────────────────────────────────────────────────── */
+#passagePanel {
+  width: 44%;
+  min-width: 260px;
+  background: #fff;
+  border-right: 3px solid #ccc;
+  overflow-y: scroll;
+  -webkit-overflow-scrolling: touch;
+  padding: 18px 20px;
+  line-height: 1.75;
+  font-size: 14.5px;
+  flex-shrink: 0;
+  height: 100%;
+}
+#passagePanel h2 { text-align: center; font-size: 17px; margin-bottom: 2px; }
+#passagePanel .byline { text-align: center; font-style: italic; color: #555; margin-bottom: 14px; font-size: 13.5px; }
+#passagePanel .pHead { font-weight: bold; font-size: 15.5px; margin: 18px 0 6px; }
+.pNum { float: left; width: 30px; font-weight: bold; color: #444; font-size: 13px; margin-top: 2px; font-family: Arial, sans-serif; }
+.pBlock { margin-left: 30px; margin-bottom: 8px; }
+.pLine { display: block; }
+#passagePanel em { font-style: italic; }
+#passagePanel strong { font-weight: bold; }
+.pBig { font-style: italic; }
+.src { font-size: 12px; color: #666; margin-top: 10px; font-style: italic; }
+
+/* ── QUESTION PANEL ──────────────────────────────────────────────────────── */
+#qPanel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #fff;
+}
+#qHeader {
+  background: #1a4fa0; color: #fff;
+  padding: 7px 14px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+#qNum { font-size: 22px; font-weight: bold; }
+#qMenuBtn { background: rgba(255,255,255,.2); border: none; color: #fff; border-radius: 4px; padding: 3px 9px; font-size: 17px; }
+#qMeta { padding: 3px 14px; font-size: 11.5px; color: #666; border-bottom: 1px solid #e0e0e0; background: #fafafa; display: flex; gap: 10px; flex-shrink: 0; }
+#qBody { flex: 1 1 0; overflow-y: scroll; -webkit-overflow-scrolling: touch; padding: 16px 18px; min-height: 0; }
+
+/* ── PROMPTS & EXCERPTS ───────────────────────────────────────────────────── */
+.qPrompt { font-size: 15px; line-height: 1.5; margin-bottom: 16px; }
+.qPrompt strong { font-weight: bold; }
+.qExcerpt {
+  background: #f4f6fa; border-left: 3px solid #1a4fa0;
+  padding: 10px 14px; margin-bottom: 14px;
+  font-style: italic; line-height: 1.6; border-radius: 0 4px 4px 0; font-size: 14.5px;
+}
+.partLabel { font-weight: bold; color: #1a4fa0; margin-bottom: 6px; font-size: 15px; }
+.partDivider { border: none; border-top: 2px dashed #ccc; margin: 18px 0; }
+
+/* ── ANSWER CHOICES ──────────────────────────────────────────────────────── */
+.choices { display: flex; flex-direction: column; gap: 9px; }
+.choice {
+  display: flex; align-items: flex-start; gap: 11px;
+  padding: 11px 14px; border: 1.5px solid #ccc; border-radius: 6px;
+  cursor: pointer; transition: all .13s; background: #fff;
+  text-align: left; width: 100%; font-size: 15px; line-height: 1.45;
+  font-family: Georgia, serif; min-height: 48px;
+}
+.choice:hover   { background: #eef2ff; border-color: #7090d0; }
+.choice.sel     { background: #dde8ff; border-color: #1a4fa0; }
+.choice.correct { background: #d4f5d4; border-color: #2a8a2a; }
+.choice.wrong   { background: #ffd8d8; border-color: #cc3333; }
+.choice:disabled { cursor: default; }
+.tblBub.correct { background: #2a8a2a; border-color: #2a8a2a; color: #fff; }
+.tblBub.wrong   { background: #cc3333; border-color: #cc3333; color: #fff; }
+.choice.correct { background: #d4f5d4; border-color: #2a8a2a; }
+.choice.wrong   { background: #ffd8d8; border-color: #cc3333; }
+
+.cMarker {
+  width: 18px; height: 18px; border: 2px solid #999; border-radius: 50%;
+  flex-shrink: 0; margin-top: 2px; background: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.choice.sel .cMarker { background: #1a4fa0; border-color: #1a4fa0; }
+.choice.sel .cMarker::after { content: ''; width: 7px; height: 7px; background: #fff; border-radius: 50%; display: block; }
+.cMarker.chk { border-radius: 3px; }
+.choice.sel .cMarker.chk::after { content: '✓'; font-size: 11px; color: #fff; font-weight: bold; border-radius: 0; width: auto; height: auto; background: none; }
+.cLetter { font-weight: bold; color: #1a4fa0; min-width: 20px; font-size: 15px; }
+.choice.sel .cLetter { color: #1a4fa0; }
+
+/* ── TABLE QUESTION ──────────────────────────────────────────────────────── */
+.tblQ { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 6px; }
+.tblQ th { background: #1a4fa0; color: #fff; padding: 8px 10px; text-align: center; border: 1px solid #aaa; font-weight: bold; }
+.tblQ td { border: 1px solid #bbb; padding: 8px 10px; text-align: center; vertical-align: middle; }
+.tblQ td:first-child { text-align: left; font-weight: bold; font-size: 13.5px; }
+.tblQ tr:nth-child(even) td { background: #f0f4ff; }
+.tblBub {
+  width: 20px; height: 20px; border: 2px solid #888; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; background: #fff; transition: all .13s; font-size: 12px; font-weight: bold; color: #555;
+}
+.tblBub:hover { border-color: #1a4fa0; background: #eef; }
+.tblBub.sel { background: #1a4fa0; border-color: #1a4fa0; color: #fff; }
+.tblBub.correct { background: #2a8a2a; border-color: #2a8a2a; color: #fff; }
+.tblBub.wrong   { background: #cc3333; border-color: #cc3333; color: #fff; }
+
+/* ── SENTENCE SELECT ─────────────────────────────────────────────────────── */
+.sChoice {
+  display: block; width: 100%; text-align: left; padding: 12px 15px;
+  border: 2px solid #ccc; border-radius: 6px; background: #fff;
+  cursor: pointer; font-size: 14.5px; line-height: 1.5;
+  margin-bottom: 9px; transition: all .13s; font-family: Georgia, serif; min-height: 48px;
+}
+.sChoice:hover { background: #eef2ff; border-color: #7090d0; }
+.sChoice.sel   { background: #dde8ff; border-color: #1a4fa0; }
+.sChoice.correct { background: #d4f5d4; border-color: #2a8a2a; }
+.sChoice.wrong   { background: #ffd8d8; border-color: #cc3333; }
+
+/* ── CHECK / FEEDBACK ────────────────────────────────────────────────────── */
+.feedback { margin-top: 12px; padding: 13px 15px; border-radius: 6px; font-size: 14px; line-height: 1.5; }
+.feedback.ok  { background: #d4f5d4; border: 1px solid #2a8a2a; color: #1a5c1a; }
+.feedback.bad { background: #ffd8d8; border: 1px solid #cc3333; color: #7a0000; }
+
+/* ── BOTTOM NAV ─────────────────────────────────────────────────────────── */
+#botNav {
+  padding: 10px 18px; background: #f2f2f4; border-top: 1px solid #ddd;
+  display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+}
+.navBtn {
+  background: #1a4fa0; color: #fff; border: none;
+  padding: 11px 26px; border-radius: 5px; font-size: 14.5px; font-weight: bold;
+  min-height: 46px; min-width: 88px; transition: background .13s;
+}
+.navBtn:hover   { background: #153d80; }
+.navBtn:active  { background: #0e2d60; }
+.navBtn:disabled { background: #aaa; cursor: default; }
+#saveInfo { font-size: 12px; color: #666; text-align: center; }
+
+/* ── TOAST ───────────────────────────────────────────────────────────────── */
+#toast {
+  position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+  background: rgba(0,0,0,.76); color: #fff; padding: 9px 22px;
+  border-radius: 22px; font-size: 14.5px; z-index: 9999;
+  opacity: 0; pointer-events: none; white-space: nowrap;
+  transition: opacity .25s; font-family: Arial, sans-serif;
+}
+
+/* ── RESPONSIVE ───────────────────────────────────────────────────────────── */
+@media (max-width: 820px) {
+  body { overflow: hidden; }
+  #main { flex-direction: column; overflow: hidden; height: 100%; }
+  #passagePanel { width: 100%; height: 45%; max-height: 45%; border-right: none; border-bottom: 3px solid #ccc; overflow-y: scroll; -webkit-overflow-scrolling: touch; flex-shrink: 0; }
+  #qPanel { height: 55%; max-height: 55%; flex-shrink: 0; }
+  #qBody { overflow-y: scroll; -webkit-overflow-scrolling: touch; }
+}
+@media (max-width: 580px) {
+  #topBar .title { font-size: 12px; }
+  .tbtn { font-size: 9.5px; padding: 2px 5px; }
+  #passagePanel { font-size: 13.5px; padding: 12px 14px; height: 42%; max-height: 42%; }
+  #qPanel { height: 58%; max-height: 58%; }
+  .qPrompt { font-size: 14px; }
+  .choice { font-size: 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topBar">
+  <span class="title">Grade 3 FAST ELA Reading&nbsp;&nbsp;|&nbsp;&nbsp;Spring 2024 Released Test Items</span>
+  <span class="user">GUEST, STUDENT (Username: STUDENT) &nbsp; GUEST SESSION</span>
+  <button id="helpBtn">?</button>
+</div>
+
+<!-- TOOLBAR -->
+<div id="toolbar">
+  <button class="tbtn nav-btn-t" onclick="goBack()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><polyline points="12,8 8,12 12,16"/><line x1="16" y1="12" x2="8" y2="12"/></svg>Back
+  </button>
+  <button class="tbtn nav-btn-t" onclick="goNext()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><polyline points="12,8 16,12 12,16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Next
+  </button>
+  <button class="tbtn save-t" onclick="doSave()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Save
+  </button>
+  <button class="tbtn pause-t">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>Pause
+  </button>
+  <div id="tbSpacer"></div>
+  <button class="tbtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4z"/></svg>Notes
+  </button>
+  <button class="tbtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>Line Reader
+  </button>
+  <button class="tbtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>Zoom Out
+  </button>
+  <button class="tbtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>Zoom In
+  </button>
+</div>
+
+<!-- QUESTION NAV STRIP -->
+<div id="qStrip"></div>
+
+<!-- MAIN SPLIT -->
+<div id="main">
+
+  <!-- PASSAGE PANEL -->
+  <div id="passagePanel">
+    <h2>Passage 1: Punky Dunk and the Mouse</h2>
+    <div class="byline">by Anonymous</div>
+
+    <div style="margin-bottom:6px;">
+      <span class="pNum">1</span>
+      <span class="pBlock">
+        <span class="pLine">Punky Dunk, very sly, with a wink of his eye</span>
+        <span class="pLine">Strolled lazily all through the house;</span>
+        <span class="pLine">To the cellar he went and the morning he spent</span>
+        <span class="pLine">On a hunt for a fat little mouse.</span>
+      </span>
+    </div>
+
+    <div style="margin-bottom:6px;">
+      <span class="pNum">5</span>
+      <span class="pBlock">
+        <span class="pLine">"Over there by the coal," he said, "Mouse has his hole,</span>
+        <span class="pLine">So I'll sit there beside it and wait.</span>
+        <span class="pLine">There's a trap with some cheese just as nice as you please,</span>
+        <span class="pLine">And Mouse soon will come out for that bait."</span>
+      </span>
+    </div>
+
+    <div style="margin-bottom:6px;">
+      <span class="pBlock" style="margin-left:0">
+        <span class="pLine">Punky sat by the trap, and seemed taking a nap,</span>
+      </span>
+      <span class="pNum">10</span>
+      <span class="pBlock">
+        <span class="pLine">But you know that bold Punky was wise.</span>
+        <span class="pLine">Though he looked half asleep he was taking a peep</span>
+        <span class="pLine">For the gleam of two bright little eyes.</span>
+      </span>
+    </div>
+
+    <div style="margin-bottom:6px;">
+      <span class="pBlock" style="margin-left:0">
+        <span class="pLine">Soon the mouse crept right out and went running about;</span>
+        <span class="pLine">Punky smiled to himself and he said:</span>
+      </span>
+      <span class="pNum">15</span>
+      <span class="pBlock">
+        <span class="pLine">"I will just let him play in his own foolish way</span>
+        <span class="pLine">Till I think that I need to be fed."</span>
+      </span>
+    </div>
+
+    <div style="margin-bottom:6px;">
+      <span class="pBlock" style="margin-left:0">
+        <span class="pLine">But the Mouse, too, was smart, and he got a good start,</span>
+        <span class="pLine">Then he leaped, and he saved his wee hide,</span>
+        <span class="pLine">For he dashed in a hole that was not near the coal</span>
+      </span>
+      <span class="pNum">20</span>
+      <span class="pBlock">
+        <span class="pLine">But was hidden away at one side.</span>
+      </span>
+    </div>
+
+    <div style="margin-bottom:6px;">
+      <span class="pBlock" style="margin-left:0">
+        <span class="pLine">"Ha, Ha!" Punky said as he shook his white head.</span>
+        <span class="pLine">"Well, Mouse, you may run if you please,</span>
+      </span>
+      <span class="pNum" style="margin-top:0">  </span>
+      <span class="pBlock">
+        <span class="pLine">But I'll eat just the same—'twas for that that I came."</span>
+        <span class="pLine">So he reached in the trap for the cheese.</span>
+      </span>
+    </div>
+
+    <div style="margin-bottom:6px;">
+      <span class="pNum">25</span>
+      <span class="pBlock">
+        <span class="pLine">Snip-snap! went the trap—Wasn't that a mishap!</span>
+        <span class="pLine">Punky's black little paw was inside.</span>
+        <span class="pLine">He leaped and he jumped and he ran and he bumped—</span>
+        <span class="pLine">And the Mouse sat and laughed till he cried;</span>
+      </span>
+    </div>
+
+    <div style="margin-bottom:6px;">
+      <span class="pNum" style="float:none; display:inline;"></span>
+      <span class="pBlock" style="margin-left:0">
+        <span class="pLine">Punky ran up the stairs and he knocked over chairs</span>
+      </span>
+      <span class="pNum">30</span>
+      <span class="pBlock">
+        <span class="pLine">And he sprang to the table and dropped,</span>
+        <span class="pLine">He "Meowed!" in his fright, for the trap held him tight,</span>
+        <span class="pLine">And it was a long time till he stopped.</span>
+      </span>
+    </div>
+
+    <div style="margin-bottom:6px;">
+      <span class="pBlock" style="margin-left:0">
+        <span class="pLine">Baby's mama then came and she said: "What a shame!"</span>
+        <span class="pLine">And she took off the trap from his paw,</span>
+      </span>
+      <span class="pNum">35</span>
+      <span class="pBlock">
+        <span class="pLine">And she wrapped it in silk and she fed him with milk</span>
+        <span class="pLine">And she gave him some fish bones to gnaw.</span>
+      </span>
+    </div>
+
+    <div class="src">"Punky Dunk and the Mouse" by Anonymous. In the public domain.</div>
+
+    <!-- PASSAGE 2 -->
+    <div class="pHead">Passage 2: The Little Thief in the Pantry</div>
+    <div class="byline" style="margin-top:-6px;">by Anonymous</div>
+
+    <div style="margin-bottom:8px; display:flex; gap:0;">
+      <span class="pNum">1</span>
+      <span class="pBlock pBig">"MOTHER dear," said a little mouse one day, "I think the people in our house must be very kind; don't you?" . . .</span>
+    </div>
+    <div style="margin-bottom:8px; display:flex;">
+      <span class="pNum">2</span>
+      <span class="pBlock pBig">There was a twinkle in the mother's eye as she replied,—</span>
+    </div>
+    <div style="margin-bottom:8px; display:flex;">
+      <span class="pNum">3</span>
+      <span class="pBlock pBig">"Well, my child, no doubt they are very well in their way, but I don't think they are quite as fond of us as you seem to think. Now remember, Greywhiskers, I have absolutely forbidden you to put your nose above the ground unless I am with you, for kind as the people are, I shouldn't be at all surprised if they tried to catch you."</span>
+    </div>
+    <div style="margin-bottom:8px; display:flex;">
+      <span class="pNum">4</span>
+      <span class="pBlock pBig">Greywhiskers twitched his tail with scorn; he was quite sure he knew how to take care of himself, and he didn't mean to trot meekly after his mother's tail all his life. So as soon as she had curled herself up for an afternoon nap he stole away, and scampered across the pantry shelves.</span>
+    </div>
+    <div style="margin-bottom:8px; display:flex;">
+      <span class="pNum">5</span>
+      <span class="pBlock pBig">. . . A large iced cake stood far back upon the shelf, and Greywhiskers licked his lips as he sniffed it. Across the top of the cake there were words written in pink sugar; . . . he did not know that he was nibbling at little Miss Ethel's birthday cake. But he did feel a little guilty when he heard his mother calling. Off he ran, and was back in the nest again by the time his mother had finished rubbing her eyes after her nap. . . .</span>
+    </div>
+    <div style="margin-bottom:8px; display:flex;">
+      <span class="pNum">6</span>
+      <span class="pBlock pBig">The next day the naughty little mouse again popped up to the pantry when his mother was asleep; but at first he could find nothing at all to eat, though there was a most delicious smell of toasted cheese.</span>
+    </div>
+    <div style="margin-bottom:8px; display:flex;">
+      <span class="pNum">7</span>
+      <span class="pBlock pBig">Presently he found a dear little wooden house, and there hung the cheese, just inside it.</span>
+    </div>
+    <div style="margin-bottom:8px; display:flex;">
+      <span class="pNum">8</span>
+      <span class="pBlock pBig">In ran Greywhiskers, but, oh! "click" went the little wooden house, and mousie was caught fast in a trap.</span>
+    </div>
+    <div style="margin-bottom:8px; display:flex;">
+      <span class="pNum">9</span>
+      <span class="pBlock pBig">When the morning came, the cook, who had set the trap, lifted it from the shelf, and then called a pretty little girl to come and see the thief who had eaten her cake. . . .</span>
+    </div>
+    <div style="margin-bottom:8px; display:flex;">
+      <span class="pNum">10</span>
+      <span class="pBlock pBig">"You didn't know it was stealing, did you, mousie dear?" [the little girl] said.</span>
+    </div>
+    <div style="margin-bottom:8px; display:flex;">
+      <span class="pNum">11</span>
+      <span class="pBlock pBig">"No," squeaked Greywhiskers sadly; "indeed I didn't."</span>
+    </div>
+    <div style="margin-bottom:8px; display:flex;">
+      <span class="pNum">12</span>
+      <span class="pBlock pBig">Cook's back was turned for a moment, and in that moment tender-hearted little Ethel lifted the lid of the trap, and out popped mousie.</span>
+    </div>
+    <div style="margin-bottom:8px; display:flex;">
+      <span class="pNum">13</span>
+      <span class="pBlock pBig">Oh! how quickly he ran home to his mother . . . and then she made him promise never to disobey her again, and you may be sure he never did.</span>
+    </div>
+
+    <div class="src">Excerpt from "The Little Thief in the Pantry" by Anonymous. In the public domain.</div>
+  </div><!-- end passagePanel -->
+
+  <!-- QUESTION PANEL -->
+  <div id="qPanel">
+    <div id="qHeader">
+      <span id="qNum">27</span>
+      <button id="qMenuBtn">☰</button>
+    </div>
+    <div id="qMeta">
+      <span>GUEST, STUDENT</span>
+      <span id="saveTime"></span>
+    </div>
+    <div id="qBody"><!-- JS renders here --></div>
+    <div id="botNav">
+      <button class="navBtn" id="btnBack" onclick="goBack()">◀ Back</button>
+      <div id="saveInfo">Not yet saved</div>
+      <button class="navBtn" id="btnNext" onclick="goNext()">Next ▶</button>
+    </div>
+  </div>
+
+</div><!-- end main -->
+
+<div id="toast"></div>
+
+<script>
+// ─── STATE ─────────────────────────────────────────────────────────────────────
+let cur = 0;
+const answers = {};
+let reviewMode = false;
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+function isCorrect(q, a) {
+  if (a === undefined || a === null) return false;
+  if (q.type === 'mc')    return a === q.correct;
+  if (q.type === 'multi') return [...a].sort().join() === [...q.correct].sort().join();
+  if (q.type === 'partAB') return a && a.a === q.partA.correct && a.b === q.partB.correct;
+  if (q.type === 'table' || q.type === 'table2') return q.rows.every((_,ri) => a && a[ri] === q.rows[ri].correct);
+  return false;
+}
+
+function isAnswered(q, a) {
+  if (a === undefined || a === null) return false;
+  if (q.type === 'multi')  return a.length > 0;
+  if (q.type === 'partAB') return a && a.a !== undefined && a.b !== undefined;
+  if (q.type === 'table' || q.type === 'table2') return Object.keys(a).length >= q.rows.length;
+  return true;
+}
+
+// ─── RENDER NAV STRIP ─────────────────────────────────────────────────────────
+function renderStrip() {
+  const strip = document.getElementById('qStrip');
+  strip.innerHTML = '';
+  if (reviewMode) return;
+  Qs.forEach((q, i) => {
+    const d = document.createElement('button');
+    const ans = isAnswered(q, answers[i]);
+    d.className = 'qDot' + (i===cur?' active':'') + (ans?' done':'');
+    d.textContent = q.id;
+    d.onclick = () => { cur=i; render(); };
+    strip.appendChild(d);
+  });
+}
+
+// ─── RENDER ONE QUESTION ──────────────────────────────────────────────────────
+function renderQuestion(q, idx, isReview) {
+  let h = '';
+  const a = answers[idx];
+
+  if (q.type === 'mc') {
+    if (q.excerpt) h += `<div class="qExcerpt">${q.excerpt}</div>`;
+    h += `<div class="qPrompt">${q.prompt}</div><div class="choices">`;
+    q.choices.forEach((c,i) => {
+      let cls = a===i ? ' sel':'';
+      if (isReview) { if (i===q.correct) cls=' correct'; else if (a===i) cls=' wrong'; }
+      h += `<button class="choice${cls}" ${isReview?'disabled':''} onclick="pickMC_idx(${idx},${i})">
+              <div class="cMarker"></div><span class="cLetter">&#${9398+i};</span><span>${c}</span>
+            </button>`;
+    });
+    h += '</div>';
+  }
+
+  else if (q.type === 'multi') {
+    h += `<div class="qPrompt">${q.prompt}</div><div class="choices">`;
+    const sel = a || [];
+    q.choices.forEach((c,i) => {
+      let cls = sel.includes(i) ? ' sel':'';
+      if (isReview) { if (q.correct.includes(i)) cls=' correct'; else if (sel.includes(i)) cls=' wrong'; }
+      h += `<button class="choice${cls}" ${isReview?'disabled':''} onclick="pickMulti_idx(${idx},${i})">
+              <div class="cMarker chk"></div><span>${c}</span>
+            </button>`;
+    });
+    h += '</div>';
+  }
+
+  else if (q.type === 'partAB') {
+    h += `<div class="partLabel">Part A</div>`;
+    h += `<div class="qPrompt">${q.partA.prompt}</div><div class="choices">`;
+    q.partA.choices.forEach((c,i) => {
+      let cls = (a && a.a===i) ? ' sel':'';
+      if (isReview) { if (i===q.partA.correct) cls=' correct'; else if (a&&a.a===i) cls=' wrong'; }
+      h += `<button class="choice${cls}" ${isReview?'disabled':''} onclick="pickA_idx(${idx},${i})">
+              <div class="cMarker"></div><span class="cLetter">&#${9398+i};</span><span>${c}</span>
+            </button>`;
+    });
+    h += '</div><hr class="partDivider">';
+    h += `<div class="partLabel">Part B</div>`;
+    h += `<div class="qPrompt">${q.partB.prompt}</div><div class="choices">`;
+    q.partB.choices.forEach((c,i) => {
+      let cls = (a && a.b===i) ? ' sel':'';
+      if (isReview) { if (i===q.partB.correct) cls=' correct'; else if (a&&a.b===i) cls=' wrong'; }
+      h += `<button class="choice${cls}" ${isReview?'disabled':''} onclick="pickB_idx(${idx},${i})">
+              <div class="cMarker"></div><span class="cLetter">&#${9398+i};</span><span>${c}</span>
+            </button>`;
+    });
+    h += '</div>';
+  }
+
+  else if (q.type === 'table' || q.type === 'table2') {
+    h += `<div class="qPrompt">${q.prompt}</div>`;
+    h += `<table class="tblQ"><thead><tr><th></th>`;
+    q.rows[0].cols.forEach(col => { h += `<th>${col}</th>`; });
+    h += `</tr></thead><tbody>`;
+    const tAns = a || {};
+    q.rows.forEach((row, ri) => {
+      h += `<tr><td>${row.label}</td>`;
+      row.cols.forEach((col, ci) => {
+        const isSel = tAns[ri] === ci;
+        const ltr   = String.fromCharCode(65 + ri * row.cols.length + ci);
+        let cls = isSel ? ' sel':'';
+        if (isReview) { if (ci===row.correct) cls=' correct'; else if (isSel) cls=' wrong'; }
+        const click = isReview ? '' : `onclick="pickTable_idx(${idx},${ri},${ci})"`;
+        h += `<td><span class="tblBub${cls}" ${click}>${ltr}</span></td>`;
+      });
+      h += '</tr>';
+    });
+    h += '</tbody></table>';
+  }
+
+  if (isReview) {
+    const ok = isCorrect(q, a);
+    h += `<div class="feedback ${ok?'ok':'bad'}" style="display:block;margin-top:12px;">
+            ${ok ? '<strong>✓ Correct!</strong> ' : '<strong>✗ Not quite.</strong> '}${q.explain}
+          </div>`;
+  }
+
+  return h;
+}
+
+// ─── RENDER CURRENT QUESTION ──────────────────────────────────────────────────
+function render() {
+  if (reviewMode) { renderReview(); return; }
+  renderStrip();
+  const q = Qs[cur];
+  document.getElementById('qNum').textContent = q.id;
+  document.getElementById('btnBack').disabled = cur === 0;
+
+  const isLast = cur === Qs.length - 1;
+  const btn = document.getElementById('btnNext');
+  if (isLast) {
+    btn.textContent = 'Submit ▶';
+    btn.style.background = '#2a8a2a';
+  } else {
+    btn.textContent = 'Next ▶';
+    btn.style.background = '';
+  }
+
+  const body = document.getElementById('qBody');
+  body.innerHTML = renderQuestion(q, cur, false);
+  body.scrollTop = 0;
+}
+
+// ─── REVIEW SCREEN ────────────────────────────────────────────────────────────
+function renderReview() {
+  document.getElementById('qStrip').innerHTML = '';
+  document.getElementById('qNum').textContent = '✓';
+
+  const btnBack = document.getElementById('btnBack');
+  const btnNext = document.getElementById('btnNext');
+  btnBack.textContent = '◀ Edit Answers';
+  btnBack.disabled = false;
+  btnBack.style.background = '';
+  btnNext.textContent = 'Close';
+  btnNext.style.background = '#888';
+
+  const score = Qs.filter((q,i) => isCorrect(q, answers[i])).length;
+  const total = Qs.length;
+
+  let h = `
+    <div style="background:#1a4fa0;color:#fff;padding:14px 16px;border-radius:8px;margin-bottom:20px;">
+      <div style="font-size:20px;font-weight:bold;margin-bottom:4px;">Test Results</div>
+      <div style="font-size:28px;font-weight:bold;">${score} / ${total} Correct</div>
+      <div style="font-size:13px;margin-top:4px;opacity:.85;">
+        Tap <strong>Edit Answers</strong> to go back and change your answers.
+      </div>
+    </div>`;
+
+  Qs.forEach((q, i) => {
+    const ok = isCorrect(q, answers[i]);
+    h += `
+      <div style="margin-bottom:28px;padding:14px;border:2px solid ${ok?'#2a8a2a':'#cc3333'};border-radius:8px;background:${ok?'#f6fff6':'#fff6f6'}">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+          <span style="background:${ok?'#2a8a2a':'#cc3333'};color:#fff;font-weight:bold;font-size:14px;padding:3px 10px;border-radius:20px;">
+            Q${q.id} — ${ok?'✓ Correct':'✗ Incorrect'}
+          </span>
+          <span style="font-size:13px;color:#555;font-style:italic;">${
+            q.type==='mc'?'Multiple Choice':
+            q.type==='multi'?'Select Two':
+            q.type==='partAB'?'Part A / Part B':
+            'Bubble Table'
+          }</span>
+        </div>
+        ${renderQuestion(q, i, true)}
+      </div>`;
+  });
+
+  const body = document.getElementById('qBody');
+  body.innerHTML = h;
+  body.scrollTop = 0;
+  stamp();
+}
+
+// ─── PICKERS ──────────────────────────────────────────────────────────────────
+function pickMC_idx(idx, i)       { answers[idx]=i; if(!reviewMode) render(); }
+function pickA_idx(idx, i)        { if(!answers[idx]) answers[idx]={}; answers[idx].a=i; if(!reviewMode) render(); }
+function pickB_idx(idx, i)        { if(!answers[idx]) answers[idx]={}; answers[idx].b=i; if(!reviewMode) render(); }
+function pickMulti_idx(idx, i)    {
+  if(!answers[idx]) answers[idx]=[];
+  const p=answers[idx].indexOf(i);
+  p===-1 ? answers[idx].push(i) : answers[idx].splice(p,1);
+  if(!reviewMode) render();
+}
+function pickTable_idx(idx,ri,ci) { if(!answers[idx]) answers[idx]={}; answers[idx][ri]=ci; if(!reviewMode) render(); }
+
+function pickMC(i)       { pickMC_idx(cur,i); }
+function pickA(i)        { pickA_idx(cur,i); }
+function pickB(i)        { pickB_idx(cur,i); }
+function pickMulti(i)    { pickMulti_idx(cur,i); }
+function pickTable(ri,ci){ pickTable_idx(cur,ri,ci); }
+
+// ─── NAV ─────────────────────────────────────────────────────────────────────
+function goBack() {
+  if (reviewMode) { reviewMode=false; cur=Qs.length-1; render(); return; }
+  if (cur > 0) { cur--; render(); }
+}
+
+function goNext() {
+  if (reviewMode) { showToast('Tap Edit Answers to continue.'); return; }
+  if (cur < Qs.length - 1) { cur++; render(); return; }
+  const unanswered = Qs.filter((q,i) => !isAnswered(q, answers[i]));
+  if (unanswered.length > 0) {
+    showToast(`${unanswered.length} question(s) not yet answered.`);
+    return;
+  }
+  reviewMode = true;
+  renderReview();
+}
+
+// ─── SAVE / TOAST ─────────────────────────────────────────────────────────────
+function stamp() {
+  const t = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('saveTime').textContent = 'Last Saved: '+t;
+  document.getElementById('saveInfo').textContent = 'Last saved: '+t;
+}
+function doSave() { stamp(); showToast('Saved!'); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity = '1';
+  clearTimeout(t._t); t._t = setTimeout(()=>t.style.opacity='0', 2600);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+render();
+const Qs = [
+
+  // Q27 ── poem type
+  { id:27, type:'mc',
+    prompt:'What type of poem is Passage 1?',
+    choices:['haiku','limerick','free verse','rhymed verse'],
+    correct:3,
+    explain:'Passage 1 uses a consistent rhyme scheme throughout (e.g., "eye/sly" and "house/mouse"), making it a rhymed verse. A limerick has a strict AABBA pattern and 5 lines; a haiku has 3 lines and syllable counts; free verse has no rhyme.'
+  },
+
+  // Q28 ── select two lines showing Punky changes
+  { id:28, type:'multi',
+    prompt:'Select <strong>two</strong> lines from Passage 1 that show how Punky Dunk changes throughout the poem.',
+    choices:[
+      '"Strolled lazily all through the house;" (line 2)',
+      '"To the cellar he went and the morning he spent" (line 3)',
+      '"\'I will just let him play in his own foolish way\'" (line 15)',
+      '"\'Well, Mouse, you may run if you please,\'" (line 22)',
+      '"Punky ran up the stairs and he knocked over chairs" (line 29)'
+    ],
+    correct:[0,4],
+    explain:'Line 2 shows Punky as calm and relaxed at the start. Line 29 shows him panicking and running wild after the trap snaps on his paw — a clear change from confident to frantic.'
+  },
+
+  // Q29 ── theme of outsmarting others
+  { id:29, type:'mc',
+    prompt:'How does Passage 1 support the theme of outsmarting others?',
+    choices:[
+      'by explaining why Punky Dunk seems so bold',
+      'by showing that the mouse was scared of Punky Dunk',
+      'by explaining how Punky Dunk came up with a successful plan',
+      'by describing how the mouse gets away from Punky Dunk in the end'
+    ],
+    correct:3,
+    explain:'The mouse outsmarted Punky Dunk by escaping through a hidden hole. Even though Punky had a clever plan to use the cheese trap, the mouse ultimately got away safely — supporting the theme that being smart can help you outwit others.'
+  },
+
+  // Q30 ── Part A/B: Mouse's view of Punky Dunk
+  { id:30, type:'partAB',
+    partA:{
+      prompt:"What is the Mouse's view of Punky Dunk in Passage 1?",
+      choices:[
+        'He is not afraid of Punky Dunk.',
+        'He is curious about Punky Dunk.',
+        'He is confused by what Punky Dunk does.',
+        'He is not happy about what happens to Punky Dunk.'
+      ],
+      correct:0
+    },
+    partB:{
+      prompt:'Which line from Passage 1 supports the answer in Part A?',
+      choices:[
+        '"Snip-snap! went the trap—Wasn\'t that a mishap!" (line 25)',
+        '"Punky\'s black little paw was inside." (line 26)',
+        '"He leaped and he jumped and he ran and he bumped—" (line 27)',
+        '"And the Mouse sat and laughed till he cried." (line 28)'
+      ],
+      correct:3
+    },
+    explain:'The Mouse is not afraid of Punky Dunk — he outwits him and then laughs when the trap catches Punky instead. Line 28 shows the Mouse laughing, proving he feels triumphant, not fearful.'
+  },
+
+  // Q31 ── vocab: disobey
+  { id:31, type:'mc',
+    excerpt:'"Oh! how quickly he ran home to his mother . . . and then she made him promise never to <u>disobey</u> her again, and you may be sure he never did." (paragraph 13)',
+    prompt:'What is the meaning of <u>disobey</u> as it is used in this sentence?',
+    choices:[
+      'to get help with a task',
+      'to not do what you are told',
+      'to do something without thinking',
+      'to think about what could happen'
+    ],
+    correct:1,
+    explain:'"Disobey" means to refuse or fail to follow a rule or instruction. Greywhiskers had ignored his mother\'s warning and snuck out on his own — he was not doing what he was told.'
+  },
+
+  // Q32 ── select two events showing Greywhiskers changes
+  { id:32, type:'multi',
+    prompt:'Which <strong>two</strong> events in Passage 2 show that Greywhiskers changes in the passage?',
+    choices:[
+      'He forgets to save some of Ethel\'s birthday cake for his mother.',
+      'He enjoys the company of humans who live in the house with him.',
+      'He feels sorry when Ethel releases him and he returns to his mother.',
+      'He acts sneaky and goes into the pantry without his mother\'s permission.',
+      'He gives up searching for food once he cannot find any cheese that he likes.'
+    ],
+    correct:[2,3],
+    explain:'At the start, Greywhiskers acts independently and sneaks away (choice D — showing his disobedient character). By the end, he is humbled by being caught and promises never to disobey again (choice C — showing he has changed). Together these show his transformation.'
+  },
+
+  // Q33 ── character feelings (Greywhiskers paragraph 4)
+  { id:33, type:'mc',
+    excerpt:'"Greywhiskers twitched his tail with scorn; he was quite sure he knew how to take care of himself, and he didn\'t mean to trot meekly after his mother\'s tail all his life." (paragraph 4)',
+    prompt:'What does this sentence show about how Greywhiskers feels?',
+    choices:[
+      'He wants to please his mother.',
+      'He wants to move to a new house.',
+      'He wants to make his own decisions.',
+      'He wants to make others afraid of him.'
+    ],
+    correct:2,
+    explain:'"Twitched his tail with scorn" and "didn\'t mean to trot meekly after his mother\'s tail all his life" both show that Greywhiskers is determined to be independent and make his own choices — not follow his mother\'s rules.'
+  },
+
+  // Q34 ── table: viewpoints of characters in Passage 2
+  { id:34, type:'table',
+    prompt:'Fill in the bubbles to show the different viewpoints of the characters in Passage 2.',
+    rows:[
+      { label:'enjoys exploring alone',               cols:['Greywhiskers','Mother','Ethel'], correct:0 },
+      { label:'thinks it is important to help those in need', cols:['Greywhiskers','Mother','Ethel'], correct:2 },
+      { label:'is careful about living with others in the house', cols:['Greywhiskers','Mother','Ethel'], correct:1 }
+    ],
+    explain:'Greywhiskers enjoys exploring alone (sneaking away on his own). Ethel thinks it is important to help those in need (she releases the trapped mouse). The Mother is careful about living with the humans — she warns Greywhiskers not to go above ground without her.'
+  },
+
+  // Q35 ── select two summary details for Passage 2
+  { id:35, type:'multi',
+    prompt:'Select <strong>two</strong> details that belong in a summary of Passage 2.',
+    choices:[
+      'Greywhiskers regrets not listening to his mother.',
+      'Greywhiskers enjoys the smell of toasted cheese.',
+      'Greywhiskers sees pink icing on Ethel\'s birthday cake.',
+      'Greywhiskers becomes trapped when looking for food.',
+      'Greywhiskers\'s mother rubs her eyes after taking a nap.'
+    ],
+    correct:[0,3],
+    explain:'The most important plot events are: Greywhiskers getting caught in the trap (D) and him learning his lesson by promising to obey his mother (A). The other choices are minor details that do not drive the main story.'
+  },
+
+  // Q36 ── table: lesson learned Passage 1 / Passage 2 / Both
+  { id:36, type:'table2',
+    prompt:'Fill in the bubbles to show which lesson the main character learns in Passage 1, Passage 2, or both passages.',
+    rows:[
+      { label:'Following rules is important.',
+        cols:['Passage 1','Passage 2','Both Passages'], correct:1 },
+      { label:'Attempting to harm others can lead to hurting oneself.',
+        cols:['Passage 1','Passage 2','Both Passages'], correct:0 },
+      { label:'Be certain about a plan before it is carried out.',
+        cols:['Passage 1','Passage 2','Both Passages'], correct:2 }
+    ],
+    explain:'"Following rules is important" is the lesson only in Passage 2 (Greywhiskers disobeys his mother and suffers). "Attempting to harm others can lead to hurting oneself" applies only to Passage 1 (Punky Dunk tries to catch the mouse but gets caught in the trap). "Be certain about a plan before it is carried out" applies to Both — Punky Dunk\'s plan backfires, and Greywhiskers rushed in without thinking.'
+  },
+
+  // Q37 ── compare passages
+  { id:37, type:'mc',
+    prompt:"How is Greywhiskers's experience in Passage 2 similar to Punky Dunk's experience in Passage 1?",
+    choices:[
+      'Both are given food in the end.',
+      'Both are comforted by their mothers.',
+      'Both are shown pity after they are caught.',
+      'Both are able to get out of a trap on their own.'
+    ],
+    correct:2,
+    explain:'In both stories, the trapped character is shown compassion: Punky Dunk\'s mama removes the trap and cares for him, while Ethel (tender-hearted) releases Greywhiskers from his trap. Both characters receive pity after being caught.'
+  }
+
+];
+
+// ─── QUESTION DATA ────────────────────────────────────────────────────────────
+</script>
+</body>
+</html>
